@@ -4,6 +4,42 @@
 
 카메라 영상과 LiDAR 거리 정보를 함께 활용하는 자율주행 시스템입니다. **딥러닝 모델이 조향을 예측**하고, **규칙 기반 알고리즘이 커브와 전방 장애물에 따라 속도를 조절**합니다.
 
+## 🔄 시스템 구성도
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#e3f2fd", "primaryTextColor": "#00579f", "primaryBorderColor": "#d6dfe5", "lineColor": "#999999", "fontFamily": "sans-serif", "fontSize": "18px"}, "flowchart": {"curve": "rounded", "nodeSpacing": 45, "rankSpacing": 55}}}%%
+
+flowchart TD
+    A("run.sh 실행") --> B("차량 정지 · 모델 로드")
+    B --> C("초록 원형 신호 대기")
+    C -->|"3회 연속 검출 또는 기본 20초 경과"| D("주행 시작")
+
+    D --> E("카메라 영상")
+    D --> F("LiDAR")
+
+    E --> G("카메라 CNN")
+    E --> H("주황색 선 굽힘 분석")
+
+    F --> I("LiDAR 신경망")
+    F --> J("전방 장애물 거리 계산")
+
+    G --> K("특징 결합 · 조향 예측")
+    I --> K
+
+    H --> L("속도 제한 계산")
+    J --> L
+
+    K --> M("최종 조향")
+    L --> N("가속 제한 적용 · 최종 속도")
+
+    M --> O("차량 API에 명령 전송")
+    N --> O
+
+    classDef default fill:#e3f2fd,stroke:#d6dfe5,stroke-width:1.5px,color:#00579f,font-weight:bold;
+    linkStyle default stroke:#999999,stroke-width:1.5px;
+```
+
+
 ## 📁 파일 구성
 
 | 파일 | 역할 |
@@ -86,38 +122,3 @@ LiDAR 측정값을 차량 기준 좌표로 변환하고, 전방 주행 통로에
 - 별도의 회피 경로 생성이나 장애물 접근에 따른 비상정지 알고리즘은 포함되어 있지 않습니다.
 - 커브까지의 거리는 고정된 초기 거리와 속도 명령을 이용해 추정합니다.
 - 제공된 파일은 주행 추론용 코드와 모델 가중치로 구성되어 있으며, 학습 데이터와 학습 과정은 포함되어 있지 않습니다.
-
-## 🔄 시스템 구성도
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#e3f2fd", "primaryTextColor": "#00579f", "primaryBorderColor": "#d6dfe5", "lineColor": "#999999", "fontFamily": "sans-serif", "fontSize": "18px"}, "flowchart": {"curve": "rounded", "nodeSpacing": 45, "rankSpacing": 55}}}%%
-
-flowchart TD
-    A("run.sh 실행") --> B("차량 정지 · 모델 로드")
-    B --> C("초록 원형 신호 대기")
-    C -->|"3회 연속 검출 또는 기본 20초 경과"| D("주행 시작")
-
-    D --> E("카메라 영상")
-    D --> F("LiDAR")
-
-    E --> G("카메라 CNN")
-    E --> H("주황색 선 굽힘 분석")
-
-    F --> I("LiDAR 신경망")
-    F --> J("전방 장애물 거리 계산")
-
-    G --> K("특징 결합 · 조향 예측")
-    I --> K
-
-    H --> L("속도 제한 계산")
-    J --> L
-
-    K --> M("최종 조향")
-    L --> N("가속 제한 적용 · 최종 속도")
-
-    M --> O("차량 API에 명령 전송")
-    N --> O
-
-    classDef default fill:#e3f2fd,stroke:#d6dfe5,stroke-width:1.5px,color:#00579f,font-weight:bold;
-    linkStyle default stroke:#999999,stroke-width:1.5px;
-```
